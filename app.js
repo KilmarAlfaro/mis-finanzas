@@ -853,14 +853,42 @@ function syncMethod() {
   const cur = methodOf(selM);
   $('#dd-cur').innerHTML = `${acctBadge(cur, 'sm')}<span class="nm">${esc(cur.name)}</span>`;
 }
+/* "Ahorros por tipo": una tarjeta por cuenta (logo, saldo, último movimiento y qué parte del total es) y por meta */
+function lastMove(id) {
+  const ds = [...D.sav.filter(s => (s.m || 'efectivo') === id), ...D.exp.filter(e => e.m === id), ...D.loan.filter(l => l.m === id)].map(x => x.date);
+  D.loan.forEach(l => (l.pays || []).forEach(p => { if (payAcc(l, p) === id) ds.push(p.date); }));
+  return ds.sort().pop() || '';
+}
+function renderSavCards() {
+  const act = activeMethods(), bals = act.map(m => balanceOf(m.id)), tot = r2(bals.reduce((t, x) => t + x, 0));
+  $('#m-total').innerHTML = act.length ? `<b>${money(tot)}</b> en total · ${act.length} ${act.length === 1 ? 'tipo' : 'tipos'}` : '';
+  const acc = act.map((m, i) => {
+    const b = bals[i], pct = tot > 0 && b > 0 ? Math.min(100, Math.round(b / tot * 100)) : 0, lm = lastMove(m.id);
+    return `<article class="acard" style="--sc:${accColor(m)}">
+      <div class="ac-top">${acctBadge(m)}<div><b>${esc(m.name)}</b><small>${lm ? 'Último mov. ' + fdate(lm) : 'Sin movimientos'}</small></div></div>
+      <div class="ac-bal"><span>Saldo</span><b class="${b < 0 ? 'neg' : ''}">${money(b)}</b></div>
+      <div class="ac-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="ac-foot"><span>Del total</span>${b < 0 ? '<span class="chip neg">Saldo negativo</span>' : `<span class="chip">${pct} %</span>`}</div>
+    </article>`;
+  }).join('');
+  const goals = D.goals.map(g => {
+    const saved = gSaved(g), pct = g.target > 0 ? Math.min(100, Math.floor(saved / g.target * 100)) : 0;
+    return `<article class="acard goal" style="--sc:var(--acc)">
+      <div class="ac-top"><span class="cbadge" style="background:var(--acc);color:#fff">${FLAG}</span><div><b>Meta · ${esc(g.name)}</b><small>Objetivo ${money(g.target)}</small></div></div>
+      <div class="ac-bal"><span>Ahorrado</span><b>${money(saved)}</b></div>
+      <div class="ac-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <div class="ac-foot"><span>Avance</span><span class="chip">${pct} %</span></div>
+    </article>`;
+  }).join('');
+  $('#m-chips').innerHTML = acc + goals;
+}
 function renderMethods() {
   syncMethod();
   $('#dd-list').innerHTML = activeMethods().map(m => `<div class="dd-item${m.id === selM ? ' sel' : ''}" role="option" aria-selected="${m.id === selM}" tabindex="0" data-mid="${m.id}">
     ${acctBadge(m, 'sm')}<span class="dd-name">${esc(m.name)}</span><span class="dd-bal">${money(balanceOf(m.id))}</span>
     <button type="button" class="dd-del dd-edit" data-medit="${m.id}" aria-label="Editar ${esc(m.name)}" title="Editar">${PENCIL}</button>
     ${m.id === 'efectivo' ? '' : `<button type="button" class="dd-del" data-mdel="${m.id}" aria-label="Eliminar ${esc(m.name)}" title="Eliminar">${TRASH}</button>`}</div>`).join('');
-  $('#m-chips').innerHTML = activeMethods().map(m => `<span class="achip" style="border-color:${accColor(m)}">${acctBadge(m, 'sm')}<span>${esc(m.name)}: <b class="${balanceOf(m.id) < 0 ? 'neg' : ''}">${money(balanceOf(m.id))}</b></span></span>`).join('')
-    + D.goals.map(g => `<span class="gchip">${FLAG}Meta · ${esc(g.name)}: <b>${money(gSaved(g))}</b></span>`).join('');
+  renderSavCards();
   syncTransfer();
   syncAcct();
 }

@@ -861,27 +861,35 @@ function lastMove(id) {
 }
 function renderSavCards() {
   const act = activeMethods(), bals = act.map(m => balanceOf(m.id)), tot = r2(bals.reduce((t, x) => t + x, 0));
-  $('#m-total').innerHTML = act.length ? `<b>${money(tot)}</b> en total · ${act.length} ${act.length === 1 ? 'tipo' : 'tipos'}` : '';
+  $('#m-total').innerHTML = act.length ? `<b>${money(tot)}</b> · ${act.length} ${act.length === 1 ? 'tipo' : 'tipos'}` : '';
+  const yr = today().slice(0, 4), short = d => { const f = fdate(d); return d.startsWith(yr) ? f.replace(/\s\d{4}$/, '') : f; };
   const acc = act.map((m, i) => {
     const b = bals[i], pct = tot > 0 && b > 0 ? Math.min(100, Math.round(b / tot * 100)) : 0, lm = lastMove(m.id);
-    return `<article class="acard" style="--sc:${accColor(m)}">
-      <div class="ac-top">${acctBadge(m)}<div><b>${esc(m.name)}</b><small>${lm ? 'Último mov. ' + fdate(lm) : 'Sin movimientos'}</small></div></div>
-      <div class="ac-bal"><span>Saldo</span><b class="${b < 0 ? 'neg' : ''}">${money(b)}</b></div>
+    return `<article class="acard" style="--sc:${accColor(m)}" title="${esc(m.name)}">
+      <div class="ac-top">${acctBadge(m, 'sm')}<div><b>${esc(m.name)}</b><small>${lm ? 'Últ. mov. ' + short(lm) : 'Sin movimientos'}</small></div></div>
+      <div class="ac-bal"><b class="${b < 0 ? 'neg' : ''}">${money(b)}</b>${b < 0 ? '<span class="chip neg">Negativo</span>' : `<span class="chip">${pct} %</span>`}</div>
       <div class="ac-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <div class="ac-foot"><span>Del total</span>${b < 0 ? '<span class="chip neg">Saldo negativo</span>' : `<span class="chip">${pct} %</span>`}</div>
     </article>`;
   }).join('');
   const goals = D.goals.map(g => {
     const saved = gSaved(g), pct = g.target > 0 ? Math.min(100, Math.floor(saved / g.target * 100)) : 0;
-    return `<article class="acard goal" style="--sc:var(--acc)">
-      <div class="ac-top"><span class="cbadge" style="background:var(--acc);color:#fff">${FLAG}</span><div><b>Meta · ${esc(g.name)}</b><small>Objetivo ${money(g.target)}</small></div></div>
-      <div class="ac-bal"><span>Ahorrado</span><b>${money(saved)}</b></div>
+    return `<article class="acard goal" style="--sc:var(--acc)" title="Meta · ${esc(g.name)}">
+      <div class="ac-top"><span class="cbadge sm" style="background:var(--acc);color:#fff">${FLAG}</span><div><b>Meta · ${esc(g.name)}</b><small>Objetivo ${money(g.target)}</small></div></div>
+      <div class="ac-bal"><b>${money(saved)}</b><span class="chip">${pct} %</span></div>
       <div class="ac-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <div class="ac-foot"><span>Avance</span><span class="chip">${pct} %</span></div>
     </article>`;
   }).join('');
   $('#m-chips').innerHTML = acc + goals;
+  sizeAcards();
 }
+/* Se ven 2 filas de tarjetas; si hay más, se desliza dentro del cuadro. Este aviso solo sale cuando de verdad hay más */
+function sizeAcards() {
+  const c = $('#m-chips'), more = $('#ac-more');
+  if (!c || !more) return;
+  more.hidden = c.offsetParent === null || !(c.scrollHeight > c.clientHeight + 4);
+}
+window.addEventListener('resize', () => sizeAcards());
+
 function renderMethods() {
   syncMethod();
   $('#dd-list').innerHTML = activeMethods().map(m => `<div class="dd-item${m.id === selM ? ' sel' : ''}" role="option" aria-selected="${m.id === selM}" tabindex="0" data-mid="${m.id}">
@@ -1498,6 +1506,7 @@ function updateBoxes() {
     const u = w.querySelector('.sbox');
     w.classList.toggle('more', u.offsetParent !== null && u.scrollHeight > u.clientHeight + 2 && u.scrollTop + u.clientHeight < u.scrollHeight - 2);
   });
+  sizeAcards();                                              // el aviso "desliza para ver más" se recalcula al mostrar la pestaña
 }
 document.querySelectorAll('.sbox').forEach(u => u.addEventListener('scroll', updateBoxes, { passive: true }));
 window.addEventListener('resize', updateBoxes);
@@ -1568,6 +1577,7 @@ function render() {
   $('#l-sav').innerHTML = byDay(sorted(D.sav).slice(0, 500), savRow, g => signed(r2(sum(g)))) || '<div class="empty">Registra tu primer aporte de ahorro arriba.</div>';
 
   renderMethods();
+  renderFoldSummaries();
   renderCats();
   renderSubs();
   renderGoals();
@@ -1847,6 +1857,53 @@ $('#ex-yes').onclick = async () => {
   }
   leaveApp();
 };
+
+/* ---------- Secciones plegables ("etiquetas") ----------
+   Cada bloque (formulario, suscripciones, gastos recientes, etc.) tiene un encabezado que se toca para ocultarlo o mostrarlo, con un resumen
+   a la derecha. Se recuerda lo que dejaste abierto o cerrado. Arriba de cada pestaña hay accesos directos para saltar a un bloque. */
+const FOLD_KEY = 'fin-fold', FOLD_CLOSED_BY_DEFAULT = ['exp-subs'];
+const foldGet = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } };
+function setFold(id, open, save = true) {
+  const f = document.querySelector(`[data-fold="${id}"]`); if (!f) return;
+  f.classList.toggle('open', open);
+  f.querySelector('.fold-h').setAttribute('aria-expanded', String(open));
+  f.querySelector('.fold-b').hidden = !open;
+  document.querySelectorAll(`[data-jump="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(open)));
+  if (save) { const s = foldGet(); s[id] = open ? 1 : 0; try { localStorage.setItem(FOLD_KEY, JSON.stringify(s)); } catch {} }
+  if (open) { updateBoxes(); sizeAcards(); }
+}
+function renderFoldSummaries() {
+  if (!D) return;
+  const cnt = (n, s, p) => `${n} ${n === 1 ? s : p}`, { from, to } = periodRange(per);
+  const set = (id, t) => { const el = $('#' + id); if (el) el.textContent = t; };
+  set('fs-exp', cnt(D.exp.length, 'gasto', 'gastos'));
+  set('fs-sav', cnt(D.sav.length, 'movimiento', 'movimientos'));
+  set('fs-loan', cnt(D.loan.length, 'préstamo', 'préstamos'));
+  set('fs-hist', cnt(D.exp.filter(e => (!from || e.date >= from) && (!to || e.date <= to)).length, 'gasto', 'gastos'));
+}
+(() => {
+  const st = foldGet();
+  document.querySelectorAll('[data-fold]').forEach(f => {
+    const id = f.dataset.fold;
+    setFold(id, id in st ? !!st[id] : !FOLD_CLOSED_BY_DEFAULT.includes(id), false);
+    f.querySelector('.fold-h').addEventListener('click', () => setFold(id, !f.classList.contains('open')));
+  });
+  document.querySelectorAll('main > section').forEach(sec => {      // accesos directos: solo en pestañas con 3 o más bloques
+    const folds = [...sec.querySelectorAll(':scope > [data-fold]')];
+    if (folds.length < 3) return;
+    const nav = document.createElement('nav'); nav.className = 'fold-jump'; nav.setAttribute('aria-label', 'Ir a una sección');
+    nav.innerHTML = folds.map(f => `<button type="button" data-jump="${f.dataset.fold}" aria-pressed="${f.classList.contains('open')}">${f.querySelector('.fold-t').textContent}</button>`).join('');
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-jump]'); if (!b) return;
+      const id = b.dataset.jump, f = document.querySelector(`[data-fold="${id}"]`);
+      if (!f.classList.contains('open')) setFold(id, true);
+      else if (f.getBoundingClientRect().top < 0 || f.getBoundingClientRect().top > innerHeight * .6) { /* ya abierto: solo se lleva a la vista */ }
+      f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900);
+    });
+    sec.insertBefore(nav, sec.firstChild);
+  });
+})();
 
 /* ---------- App instalable (PWA) ----------
    Registra el service worker (sw.js) y muestra un aviso discreto "Instalar" cuando el navegador lo permite.

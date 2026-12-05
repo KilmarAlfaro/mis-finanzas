@@ -115,14 +115,25 @@
       <button type="button" class="btn alt sm" id="per-edit" hidden>Cambiar fechas</button>
     </div>
 
+    <div class="fold" data-fold="res-charts">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-res-charts"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Gráficos de gastos</span></button></h2>
+      <div class="fold-b" id="fb-res-charts">
     <div class="charts">
       <div class="chart"><h2 id="t-cat">Gastos por categoría</h2><div><p class="chart-empty" id="e-cat" hidden>Aún no hay gastos en este período.</p><canvas id="c-cat" role="img" aria-label="Gastos por categoría"></canvas></div><div class="legend" id="legend-cat"></div></div>
       <div class="chart"><h2>Gastos de los últimos 6 meses</h2><div><canvas id="c-mon" role="img" aria-label="Gastos por mes"></canvas></div></div>
     </div>
 
-    <h2 class="sec hist-t">Historial de gastos</h2>
+      </div>
+    </div>
+
+    <div class="fold" data-fold="res-hist">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-res-hist"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Historial de gastos</span><span class="fold-s" id="fs-hist"></span></button></h2>
+      <div class="fold-b" id="fb-res-hist">
     <p class="hist-sum" id="hist-sum"></p>
     <div class="boxwrap"><ul id="l-hist" class="sbox"></ul></div>
+
+      </div>
+    </div>
 
     <div class="tools">
       <button class="btn alt" id="bk">Descargar copia</button>
@@ -132,6 +143,9 @@
   </section>
 
   <section id="exp">
+  <div class="fold" data-fold="exp-form">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-exp-form"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Nuevo gasto</span></button></h2>
+      <div class="fold-b" id="fb-exp-form">
     <form class="add" id="f-exp" novalidate>
       <label>Monto ($)<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal"></label>
       <div class="field grow">
@@ -155,10 +169,12 @@
       <label>Nota<input name="note" maxlength="80" placeholder="Opcional" autocomplete="off"></label>
       <button class="btn" type="submit">Agregar gasto</button>
     </form>
-    <div class="subs-head">
-      <h2 class="sec">Suscripciones</h2>
-      <span class="subs-total" id="subs-total"></span>
+
+      </div>
     </div>
+    <div class="fold" data-fold="exp-subs">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-exp-subs"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Suscripciones</span><span class="subs-total fold-s" id="subs-total"></span></button></h2>
+      <div class="fold-b" id="fb-exp-subs">
     <p class="hint">Agrega tus pagos recurrentes. Cuando llegue la fecha de pago, el cobro se descuenta solo y aparece en tus gastos.</p>
     <form class="add" id="f-sub" novalidate>
       <div class="field grow">
@@ -183,7 +199,12 @@
       <button class="btn" type="submit">Agregar suscripción</button>
     </form>
     <div class="boxwrap subs"><div class="sub-list sbox" id="l-sub"></div></div>
-    <h2 class="sec">Gastos recientes</h2>
+
+      </div>
+    </div>
+    <div class="fold" data-fold="exp-list">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-exp-list"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Gastos recientes</span><span class="fold-s" id="fs-exp"></span></button></h2>
+      <div class="fold-b" id="fb-exp-list">
     <div class="filt" id="fx-bar">
       <label class="per"><span class="lb">Categoría</span>
         <select id="fx-cat" aria-label="Filtrar gastos por categoría"></select>
@@ -192,9 +213,15 @@
     </div>
     <p class="filt-sum" id="fx-sum" hidden></p>
     <div class="boxwrap"><ul id="l-exp" class="sbox"></ul></div>
+
+      </div>
+    </div>
   </section>
 
   <section id="sav">
+  <div class="fold" data-fold="sav-form">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-sav-form"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Nuevo movimiento</span></button></h2>
+      <div class="fold-b" id="fb-sav-form">
     <form class="add" id="f-sav" novalidate>
       <div class="field grow">
         <span class="lbl" id="dd-lbl">Tipo de ahorro</span>
@@ -230,13 +257,30 @@
         <button type="button" class="btn alt" id="tr-add">Agregar tipo de ahorro</button>
       </div>
     </form>
-    <div class="sec-row sav-head"><h2 class="sec">Ahorros por tipo</h2><span class="subs-total" id="m-total"></span></div>
-    <div class="acards" id="m-chips"></div>
-    <h2 class="sec">Movimientos de ahorro</h2>
+
+      </div>
+    </div>
+    <div class="fold" data-fold="sav-types">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-sav-types"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Ahorros por tipo</span><span class="subs-total fold-s" id="m-total"></span></button></h2>
+      <div class="fold-b" id="fb-sav-types">
+        <div class="acards" id="m-chips" tabindex="0" aria-label="Ahorros por tipo"></div>
+        <p class="acards-more" id="ac-more" hidden>Desliza para ver más cuentas</p>
+
+      </div>
+    </div>
+    <div class="fold" data-fold="sav-list">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-sav-list"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Movimientos de ahorro</span><span class="fold-s" id="fs-sav"></span></button></h2>
+      <div class="fold-b" id="fb-sav-list">
     <div class="boxwrap"><ul id="l-sav" class="sbox"></ul></div>
+
+      </div>
+    </div>
   </section>
 
   <section id="loan">
+  <div class="fold" data-fold="loan-form">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-loan-form"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Nuevo préstamo</span></button></h2>
+      <div class="fold-b" id="fb-loan-form">
     <form class="add" id="f-loan" novalidate>
       <div class="field person-f">
         <label for="ln-person">Persona</label>
@@ -266,9 +310,19 @@
       <label>Nota<input name="note" maxlength="80" placeholder="Opcional" autocomplete="off"></label>
       <button class="btn" type="submit">Anotar préstamo</button>
     </form>
-    <div class="sec-row"><h2 class="sec">Lo que te deben</h2><span class="sec-tot" id="owed-tot" hidden title="Total que tienes prestado ahora (lo que falta por cobrar)"><span class="tl-l">Total prestado</span><span class="tl-s">Total</span><b></b></span></div>
+
+      </div>
+    </div>
+    <div class="fold" data-fold="loan-owed">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-loan-owed"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Lo que te deben</span><span class="sec-tot fold-s" id="owed-tot" hidden title="Total que tienes prestado ahora (lo que falta por cobrar)"><span class="tl-l">Total prestado</span><span class="tl-s">Total</span><b></b></span></button></h2>
+      <div class="fold-b" id="fb-loan-owed">
     <div class="owed" id="owed"></div>
-    <h2 class="sec">Todos los préstamos</h2>
+
+      </div>
+    </div>
+    <div class="fold" data-fold="loan-list">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-loan-list"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Todos los préstamos</span><span class="fold-s" id="fs-loan"></span></button></h2>
+      <div class="fold-b" id="fb-loan-list">
     <div class="filt" id="fp-bar">
       <label class="per"><span class="lb">Persona</span>
         <select id="fp-person" aria-label="Filtrar préstamos por persona"></select>
@@ -277,9 +331,15 @@
     </div>
     <p class="filt-sum" id="fp-sum" hidden></p>
     <div class="boxwrap"><ul id="l-loan" class="sbox"></ul></div>
+
+      </div>
+    </div>
   </section>
 
   <section id="goal">
+  <div class="fold" data-fold="goal-form">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-goal-form"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Nueva meta</span></button></h2>
+      <div class="fold-b" id="fb-goal-form">
     <form class="add" id="f-goal" novalidate>
       <label class="gname-l">Nombre de la meta<input name="gname" maxlength="40" autocomplete="off" placeholder="Ejemplo: Vacaciones Fin de Año"></label>
       <label>Monto a ahorrar ($)<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal"></label>
@@ -287,11 +347,16 @@
       <label>Fecha final (opcional)<input name="gend" id="g-end" class="date opt future" type="text" autocomplete="off"></label>
       <button class="btn" type="submit">Crear meta</button>
     </form>
-    <div class="subs-head">
-      <h2 class="sec">Mis metas</h2>
-      <span class="subs-total" id="goals-total"></span>
+
+      </div>
     </div>
+    <div class="fold" data-fold="goal-list">
+      <h2 class="fold-hh"><button type="button" class="fold-h" aria-expanded="true" aria-controls="fb-goal-list"><span class="fold-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="fold-t">Mis metas</span><span class="subs-total fold-s" id="goals-total"></span></button></h2>
+      <div class="fold-b" id="fb-goal-list">
     <div class="goal-list" id="l-goal"></div>
+
+      </div>
+    </div>
   </section>
 
   <section id="vt-list">
@@ -700,4 +765,4 @@
 <script src="app.js"></script>
 <script src="vault.js"></script>
 </body>
-  </html>
+</html>
